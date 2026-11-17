@@ -45,6 +45,16 @@ void main() {
     expect(response.flowOutput, isEmpty);
   });
 
+  test('external passkey is parsed when present', () {
+    final response = JWTServerResponse.fromJson({..._payload(), 'externalPasskey': true}).toAuthenticationResponse();
+    expect(response.isExternalPasskey, true);
+  });
+
+  test('external passkey is false when missing', () {
+    final response = JWTServerResponse.fromJson(_payload()).toAuthenticationResponse();
+    expect(response.isExternalPasskey, false);
+  });
+
   test('ML-DSA session token from the body is decoded, stored and refreshed', () async {
     final mldsa = _mldsaJwt();
     expect(mldsa.length, greaterThan(3000));
