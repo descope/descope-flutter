@@ -31,6 +31,13 @@ void main() {
     final client = _mockClient(200, '{"value":"response body"}');
     expect(await client.post('auth/test', (json, headers) => json['value']), 'response body');
   });
+
+  test('requests send protocol version 2 header', () async {
+    final network = _MockNetworkClient(http.Response('{}', 200));
+    final client = DescopeClient(DescopeConfig(projectId: 'P123', baseUrl: 'https://example.com', networkClient: network));
+    await client.post('auth/test', emptyResponse);
+    expect(network.lastRequest?.headers['x-descope-protocol-version'], '2');
+  });
 }
 
 DescopeClient _mockClient(int statusCode, String body, {Map<String, String> headers = const {}}) {
@@ -50,8 +57,13 @@ Future<DescopeException> _expectException(DescopeClient client) async {
 class _MockNetworkClient extends DescopeNetworkClient {
   final http.Response response;
 
+  http.Request? lastRequest;
+
   _MockNetworkClient(this.response);
 
   @override
-  Future<http.Response> sendRequest(http.Request request) async => response;
+  Future<http.Response> sendRequest(http.Request request) async {
+    lastRequest = request;
+    return response;
+  }
 }
