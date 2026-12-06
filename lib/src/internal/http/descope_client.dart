@@ -365,6 +365,7 @@ class DescopeClient extends HttpClient {
       'x-descope-sdk-name': 'flutter',
       'x-descope-sdk-version': DescopeSdk.version,
       'x-descope-project-id': config.projectId,
+      'x-descope-protocol-version': '2',
     };
     final systemInfo = await SystemInfo.get();
     if (systemInfo.platformName.isNotEmpty) {
