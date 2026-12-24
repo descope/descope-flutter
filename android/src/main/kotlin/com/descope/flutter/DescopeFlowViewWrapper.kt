@@ -152,6 +152,7 @@ private fun AuthenticationResponse.toMap(): Map<String, Any> = mutableMapOf<Stri
 ).apply {
     externalToken?.let { put("externalToken", it) }
     if (flowOutput.isNotEmpty()) put("flowOutput", flowOutput)
+    if (isExternalPasskey) put("externalPasskey", true)
 }
 
 private fun DescopeUser.toMap() = mutableMapOf<String, Any>().apply {
