@@ -90,6 +90,10 @@ public class DescopeFlowCoordinator {
 
     private let bridge: FlowBridge
 
+    #if os(iOS)
+    private let walletPresenter = WalletPresenter()
+    #endif
+
     private var logger: DescopeLogger?
 
     /// Creates a new ``DescopeFlowCoordinator`` object.
@@ -97,6 +101,12 @@ public class DescopeFlowCoordinator {
         bridge = FlowBridge()
         bridge.delegate = self
     }
+
+    #if os(iOS)
+    deinit {
+        Task { @MainActor [walletPresenter] in walletPresenter.cancel() }
+    }
+    #endif
 
     /// This method must be called on the `WKWebViewConfiguration` instance that's used
     /// when calling the initializer when creating this coordinator's `WKWebView`.
@@ -111,6 +121,10 @@ public class DescopeFlowCoordinator {
     /// The ``delegate`` property should be set before calling this function to ensure
     /// no delegate updates are missed.
     public func start(flow: DescopeFlow) {
+        #if os(iOS)
+        walletPresenter.cancel()
+        #endif
+
         self.flow = flow
 
         #if !canImport(React)
@@ -276,11 +290,19 @@ public class DescopeFlowCoordinator {
             handleOAuthNative(clientId: clientId, stateId: stateId, nonce: nonce, implicit: implicit)
         case let .webAuth(variant, startURL, finishURL):
             handleWebAuth(variant: variant, startURL: startURL, finishURL: finishURL)
+        case let .walletGet(transactionId, requests):
+            handleWalletGet(transactionId: transactionId, requests: requests)
+        case let .unsupported(type):
+            logger.error("Unsupported native request in flow", type)
+            sendResponse(.failure("BridgeRequestUnsupported", reason: type))
         }
     }
 
     private func handleError(_ error: DescopeError) {
         guard ensureState(.started, .ready, .failed) else { return }
+        #if os(iOS)
+        walletPresenter.cancel()
+        #endif
 
         // we allow multiple failure events and swallow them here instead of showing a warning above,
         // so that the bridge can just delegate any failures to the coordinator without having to
@@ -384,6 +406,27 @@ public class DescopeFlowCoordinator {
         } catch {
             sendResponse(.failure("WebAuthFailed"))
         }
+    }
+}
+
+extension DescopeFlowCoordinator {
+    // Wallet
+
+    private func handleWalletGet(transactionId: String, requests: [[String: Any]]) {
+        logger.info("Requesting an ID from Apple Wallet")
+        #if os(iOS)
+        Task { [weak self, walletPresenter] in
+            switch await walletPresenter.present(requests: requests) {
+            case let .presentation(walletProtocol, response):
+                self?.sendResponse(.wallet(transactionId: transactionId, protocol: walletProtocol, response: response))
+            case let .failure(failure, reason, message):
+                self?.logger.info("Wallet request did not return an ID", failure, reason)
+                self?.sendResponse(.failure(failure, reason: reason, message: message))
+            }
+        }
+        #else
+        sendResponse(.failure(WalletFailure.unsupported, reason: "platform"))
+        #endif
     }
 }
 

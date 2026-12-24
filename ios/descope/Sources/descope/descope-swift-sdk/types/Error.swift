@@ -105,6 +105,12 @@ extension DescopeError {
     public static let passkeyCancelled = DescopeError.sdkError("S110002", "Passkey authentication cancelled")
     public static let passkeyNoneAdded = DescopeError.sdkError("E067010", "User has not added any passkeys")
 
+    public static let walletFailed = DescopeError.sdkError("S140001", "Wallet request failed")
+    public static let walletCancelled = DescopeError.sdkError("S140002", "Wallet request cancelled")
+    public static let walletUnsupported = DescopeError.sdkError("S140003", "Wallet requests not supported on this device")
+    public static let walletAlreadyBound = DescopeError.apiError("E067212")
+    public static let walletNotEnrolled = DescopeError.apiError("E067213")
+
     public static let oauthNativeFailed = DescopeError.sdkError("S120001", "Sign in with Apple failed")
     public static let oauthNativeCancelled = DescopeError.sdkError("S120002", "Sign in with Apple cancelled")
     

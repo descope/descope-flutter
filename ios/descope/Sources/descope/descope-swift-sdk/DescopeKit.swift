@@ -83,6 +83,9 @@ public extension Descope {
     /// Provides functions for authentication with passkeys.
     static var passkey: DescopePasskey { sdk.passkey }
 
+    /// Provides functions for authentication and verification with Apple Wallet.
+    static var wallet: DescopeWallet { sdk.wallet }
+
     /// Provides functions for authentication with passwords.
     static var password: DescopePassword { sdk.password }
 

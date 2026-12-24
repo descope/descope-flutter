@@ -1104,3 +1104,66 @@ public extension DescopeTOTP {
         }
     }
 }
+
+public extension DescopeWallet {
+    /// Authenticates an existing user by prompting for an ID they previously enrolled.
+    /// 
+    /// - Parameters:
+    ///   - loginId: What identifies the user when logging in,
+    ///     typically an email, phone, or any other unique identifier.
+    ///   - options: Additional behaviors to perform during authentication.
+    /// 
+    /// - Throws: ``DescopeError/walletCancelled`` if the async task is cancelled or
+    ///     the wallet sheet is cancelled by the user.
+    /// 
+    /// - Returns: An ``AuthenticationResponse`` value upon successful authentication.
+    func signIn(loginId: String, options: [SignInOptions], completion: @escaping @Sendable (Result<AuthenticationResponse, DescopeError>) -> Void) {
+        Task {
+            do throws(DescopeError) {
+                completion(.success(try await signIn(loginId: loginId, options: options)))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// Updates an existing user by enrolling an ID from their digital wallet as an authentication method.
+    /// 
+    /// - Parameters:
+    ///   - refreshJwt: the `refreshJwt` from an active ``DescopeSession``.
+    ///   - claims: Additional claims to request from the ID.
+    /// 
+    /// - Throws: ``DescopeError/walletCancelled`` if the async task is cancelled or
+    ///     the wallet sheet is cancelled by the user.
+    /// 
+    /// - Returns: A ``DescopeWalletDocument`` value with the enrolled ID's details and claims.
+    func enroll(refreshJwt: String, claims: [DescopeWalletClaim], completion: @escaping @Sendable (Result<DescopeWalletDocument, DescopeError>) -> Void) {
+        Task {
+            do throws(DescopeError) {
+                completion(.success(try await enroll(refreshJwt: refreshJwt, claims: claims)))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// Verifies an ID from the user's digital wallet without authenticating them.
+    /// 
+    /// The returned claims aren't signed, so your backend shouldn't accept them from the app as proof.
+    /// 
+    /// - Parameter claims: The claims to request from the ID, or the project's default claims when empty.
+    /// 
+    /// - Throws: ``DescopeError/walletCancelled`` if the async task is cancelled or
+    ///     the wallet sheet is cancelled by the user.
+    /// 
+    /// - Returns: A ``DescopeWalletDocument`` value with the verified ID's details and claims.
+    func verify(claims: [DescopeWalletClaim], completion: @escaping @Sendable (Result<DescopeWalletDocument, DescopeError>) -> Void) {
+        Task {
+            do throws(DescopeError) {
+                completion(.success(try await verify(claims: claims)))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+    }
+}
