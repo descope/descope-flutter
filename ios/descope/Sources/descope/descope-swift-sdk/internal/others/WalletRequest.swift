@@ -189,6 +189,7 @@ extension WalletClaim {
         if #available(iOS 17.2, *), element == "sex" {
             return .sex
         }
+        #if compiler(>=6.2) // Xcode 26.0
         if #available(iOS 26.0, *) {
             switch element {
             case "height": return .height
@@ -198,6 +199,8 @@ extension WalletClaim {
             default: break
             }
         }
+        #endif
+        #if compiler(>=6.3) // Xcode 26.4
         if #available(iOS 26.4, *) {
             switch element {
             case "signature_usual_mark": return .signatureUsualMark
@@ -206,6 +209,7 @@ extension WalletClaim {
             default: break
             }
         }
+        #endif
         return nil
     }
 
@@ -213,6 +217,7 @@ extension WalletClaim {
         if #available(iOS 17.2, *), element == "DHS_compliance" {
             return .documentDHSComplianceStatus
         }
+        #if compiler(>=6.2) // Xcode 26.0
         if #available(iOS 26.0, *) {
             switch element {
             case "organ_donor": return .organDonorStatus
@@ -220,9 +225,12 @@ extension WalletClaim {
             default: break
             }
         }
+        #endif
+        #if compiler(>=6.3) // Xcode 26.4
         if #available(iOS 26.4, *), element == "DHS_temporary_lawful_status" {
             return .dhsTemporaryLawfulStatus
         }
+        #endif
         return nil
     }
 }

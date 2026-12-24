@@ -151,7 +151,7 @@ public extension DescopeSDK {
     static let name = "DescopeKit"
     
     /// The Descope SDK version
-    static let version = "0.15.0" // x-release-please-version
+    static let version = "0.15.1" // x-release-please-version
 }
 
 // Internal

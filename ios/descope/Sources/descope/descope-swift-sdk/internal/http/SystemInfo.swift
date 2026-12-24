@@ -1,7 +1,4 @@
 import Foundation
-#if os(iOS)
-import UIKit
-#endif
 
 enum SystemInfo {
     static let osName = makeOSName()
@@ -41,7 +38,7 @@ private func makeDevice() -> String {
     // use different ioctl name according to os
     #if os(iOS)
     let ioctl = "hw.machine"
-    let fallback = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+    let fallback = "iPhone"
     #else
     let ioctl = "hw.model"
     let fallback = "Mac"
