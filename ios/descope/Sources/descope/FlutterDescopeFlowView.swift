@@ -143,6 +143,7 @@ class DescopeFlowViewWrapper: DescopeFlowView, DescopeFlowViewDelegate {
 
         // Adjustments to match expected Flutter format
         dict.replaceKey(oldKey: "isFirstAuthentication", newKey: "firstSeen")
+        dict.replaceKey(oldKey: "isExternalPasskey", newKey: "externalPasskey")
         guard var user = dict["user"] as? [String: Any] else { return }
         user.replaceKey(oldKey: "createdAt", newKey: "createdTime")
         user.replaceKey(oldKey: "isVerifiedEmail", newKey: "verifiedEmail")
