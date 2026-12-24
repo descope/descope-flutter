@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/descope/descope-flutter/compare/v0.12.0...v0.13.0) (2026-12-24)
+
+
+### Features
+
+* send authenticatorAttachment and add isExternalPasskey to AuthenticationResponse ([#244](https://github.com/descope/descope-flutter/issues/244)) ([3b6990d](https://github.com/descope/descope-flutter/commit/3b6990d6359663372c9ca3fac456aa2a5d5f5842))
+
+
+### Bug Fixes
+
+* bump native SDKs to only exchange flow bridge messages with the flow page ([#252](https://github.com/descope/descope-flutter/issues/252)) ([d79664c](https://github.com/descope/descope-flutter/commit/d79664c5255f290308d92121daec3233b6380700))
+
 ## [0.12.0](https://github.com/descope/descope-flutter/compare/v0.11.0...v0.12.0) (2026-12-06)
 
 
