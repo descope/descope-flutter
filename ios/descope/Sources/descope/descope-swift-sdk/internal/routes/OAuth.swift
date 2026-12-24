@@ -91,9 +91,6 @@ private func presentNativeAuthentication(nonce: String, logger: DescopeLogger?) 
     case .failure(ASAuthorizationError.canceled):
         logger.info("OAuth native authentication cancelled by user")
         throw DescopeError.oauthNativeCancelled
-    case .failure(ASAuthorizationError.unknown):
-        logger.info("OAuth native authentication aborted")
-        throw DescopeError.oauthNativeCancelled.with(message: "The operation was aborted")
     case .failure(let error):
         logger.error("OAuth native authentication failed", error)
         throw DescopeError.oauthNativeFailed.with(cause: error)

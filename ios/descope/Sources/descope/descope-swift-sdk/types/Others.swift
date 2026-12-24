@@ -203,3 +203,20 @@ public struct DescopePushSignInRequest: Sendable, Equatable {
         self.userId = userId
     }
 }
+
+/// A data element to request from the user's ID in ``DescopeWallet`` calls.
+///
+/// The ``path`` is the namespace and element identifier from ISO/IEC 18013-5,
+/// for example `["org.iso.18013.5.1", "given_name"]`.
+public struct DescopeWalletClaim: Sendable, Equatable {
+    /// The namespace and element identifier of the requested data element.
+    public var path: [String]
+
+    /// Whether the data element might be stored after the request.
+    public var intentToRetain: Bool
+
+    public init(path: [String], intentToRetain: Bool = false) {
+        self.path = path
+        self.intentToRetain = intentToRetain
+    }
+}

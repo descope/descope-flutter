@@ -863,3 +863,57 @@ public protocol DescopePasskey: Sendable {
     @available(iOS 15.0, *)
     func add(loginId: String, refreshJwt: String) async throws(DescopeError)
 }
+
+/// Authenticate a user with an ID in Apple Wallet.
+///
+/// The functions in this protocol are all asynchronous operations that perform network
+/// requests before and after displaying the Verify with Wallet sheet. It is thus recommended
+/// to show an activity indicator or switch the user interface to a loading state before
+/// calling these functions, otherwise the user might accidentally interact with the app
+/// when the sheet is not being displayed.
+///
+/// - Important: Your app needs Apple's approval for the Verify with Wallet API, as well
+///     as the entitlements described in the README.
+public protocol DescopeWallet: Sendable {
+    /// Whether wallet requests can be presented on this device.
+    ///
+    /// This is `true` on iOS 16 and later.
+    var isSupported: Bool { get }
+
+    /// Authenticates an existing user by prompting for an ID they previously enrolled.
+    ///
+    /// - Parameters:
+    ///   - loginId: What identifies the user when logging in,
+    ///     typically an email, phone, or any other unique identifier.
+    ///   - options: Additional behaviors to perform during authentication.
+    ///
+    /// - Throws: ``DescopeError/walletCancelled`` if the async task is cancelled or
+    ///     the wallet sheet is cancelled by the user.
+    ///
+    /// - Returns: An ``AuthenticationResponse`` value upon successful authentication.
+    func signIn(loginId: String, options: [SignInOptions]) async throws(DescopeError) -> AuthenticationResponse
+
+    /// Updates an existing user by enrolling an ID from their digital wallet as an authentication method.
+    ///
+    /// - Parameters:
+    ///   - refreshJwt: the `refreshJwt` from an active ``DescopeSession``.
+    ///   - claims: Additional claims to request from the ID.
+    ///
+    /// - Throws: ``DescopeError/walletCancelled`` if the async task is cancelled or
+    ///     the wallet sheet is cancelled by the user.
+    ///
+    /// - Returns: A ``DescopeWalletDocument`` value with the enrolled ID's details and claims.
+    func enroll(refreshJwt: String, claims: [DescopeWalletClaim]) async throws(DescopeError) -> DescopeWalletDocument
+
+    /// Verifies an ID from the user's digital wallet without authenticating them.
+    ///
+    /// The returned claims aren't signed, so your backend shouldn't accept them from the app as proof.
+    ///
+    /// - Parameter claims: The claims to request from the ID, or the project's default claims when empty.
+    ///
+    /// - Throws: ``DescopeError/walletCancelled`` if the async task is cancelled or
+    ///     the wallet sheet is cancelled by the user.
+    ///
+    /// - Returns: A ``DescopeWalletDocument`` value with the verified ID's details and claims.
+    func verify(claims: [DescopeWalletClaim]) async throws(DescopeError) -> DescopeWalletDocument
+}
